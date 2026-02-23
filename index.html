@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Question 💖</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: rgba(255,255,255,0.08);
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --yes: #22c55e;
+      --no: #ef4444;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      transition: background 250ms ease;
+    }
+
+    .card {
+      width: min(520px, 95vw);
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 20px;
+      padding: 28px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+    }
+
+    h1 {
+      margin: 0 0 10px 0;
+      font-size: 1.8rem;
+      letter-spacing: 0.2px;
+    }
+    p { margin: 0 0 18px 0; color: var(--muted); }
+
+    .stage {
+      position: relative;
+      height: 220px;
+      border-radius: 16px;
+      border: 1px dashed rgba(255,255,255,0.2);
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      margin-top: 18px;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      align-items: center;
+    }
+
+    button {
+      border: none;
+      padding: 12px 18px;
+      border-radius: 999px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: transform 120ms ease, filter 120ms ease;
+      user-select: none;
+      touch-action: manipulation;
+    }
+    button:active { transform: scale(0.98); }
+    button:hover { filter: brightness(1.05); }
+
+    #yesBtn { background: var(--yes); color: #06240f; }
+    #noBtn  { background: var(--no);  color: #2b0a0a; position: absolute; }
+
+    .success {
+      display: none;
+      text-align: center;
+      padding: 18px;
+      border-radius: 16px;
+      background: rgba(0,0,0,0.25);
+      border: 1px solid rgba(255,255,255,0.15);
+    }
+    .success h2 { margin: 0 0 8px 0; font-size: 1.6rem; }
+    .success p  { margin: 0; color: rgba(255,255,255,0.85); }
+
+    .footer {
+      margin-top: 14px;
+      font-size: 0.85rem;
+      color: rgba(255,255,255,0.45);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="card" id="card">
+    <h1 id="question">Hey… do you love me? 💘</h1>
+    <p id="hint">Be honest 😌</p>
+
+    <div class="stage" id="stage" aria-label="Answer area">
+      <div class="buttons" id="buttons">
+        <button id="yesBtn" type="button">Yes</button>
+        <button id="noBtn" type="button" aria-label="No">No</button>
+      </div>
+
+      <div class="success" id="success">
+        <h2>I love you too 💚</h2>
+        <p>Now come here 😘</p>
+      </div>
+    </div>
+
+    <div class="footer">Made with 💖</div>
+  </div>
+
+  <script>
+    const stage = document.getElementById("stage");
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn = document.getElementById("noBtn");
+    const buttons = document.getElementById("buttons");
+    const success = document.getElementById("success");
+    const question = document.getElementById("question");
+    const hint = document.getElementById("hint");
+
+    // Put the "No" button somewhere sensible at start
+    function placeNoInitially() {
+      const rect = stage.getBoundingClientRect();
+      // center-ish, slightly to the right
+      const x = rect.width * 0.62;
+      const y = rect.height * 0.55;
+      noBtn.style.left = `${x}px`;
+      noBtn.style.top  = `${y}px`;
+    }
+
+    // Move "No" to a random spot inside the stage (with padding)
+    function moveNo() {
+      const stageRect = stage.getBoundingClientRect();
+      const noRect = noBtn.getBoundingClientRect();
+
+      const padding = 12;
+      const maxX = stageRect.width - noRect.width - padding;
+      const maxY = stageRect.height - noRect.height - padding;
+
+      const x = Math.random() * maxX + padding;
+      const y = Math.random() * maxY + padding;
+
+      noBtn.style.left = `${x}px`;
+      noBtn.style.top  = `${y}px`;
+    }
+
+    // Make it basically impossible to click "No"
+    // Desktop: mouse enters -> move
+    noBtn.addEventListener("pointerenter", moveNo);
+
+    // Mobile: touch starts near it -> move
+    noBtn.addEventListener("touchstart", (e) => {
+      e.preventDefault();
+      moveNo();
+    }, { passive: false });
+
+    // If they somehow click it anyway, still deny 😈
+    noBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      moveNo();
+    });
+
+    // YES = success screen
+    yesBtn.addEventListener("click", () => {
+      document.body.style.background = "#064e3b"; // green vibe
+      stage.style.borderColor = "rgba(255,255,255,0.25)";
+      buttons.style.display = "none";
+      success.style.display = "block";
+      question.textContent = "Awww 🥹";
+      hint.textContent = "Correct answer.";
+    });
+
+    // Init
+    window.addEventListener("load", () => {
+      placeNoInitially();
+      // Make sure it starts placed even if layout changes slightly
+      setTimeout(placeNoInitially, 50);
+    });
+
+    window.addEventListener("resize", () => {
+      placeNoInitially();
+    });
+  </script>
+</body>
+</html>
